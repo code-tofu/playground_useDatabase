@@ -14,16 +14,17 @@ import javax.sql.DataSource;
 
 /*
     Programmatic implementation of Flyway Service
+    The pipeline is set up to run the migration using a separate service instance
  */
 @Slf4j
 @Service
 public class FlywayService {
 
     @Autowired
-    DataSource dataSource;
+    DataSource sqlDataSource;
 
     @Value("${migrate.script.location}")
-    String scriptLocations;
+    String sqlScriptLocations;
 
     @Value("${migrate.run-repair}")
     Boolean runRepair;
@@ -33,13 +34,14 @@ public class FlywayService {
     @PostConstruct
     public void initFlyway(){
         flyway = Flyway.configure()
-                .dataSource(dataSource)
-                .locations(scriptLocations)
+                .dataSource(sqlDataSource)
+                .locations(sqlScriptLocations)
                 .load();
     }
 
     public void migrateFlyway(){
         try {
+            log.info("Flyway Migration Started");
             MigrateResult migrateResult = flyway.migrate();
             if (migrateResult.migrationsExecuted > 0) {
                 log.info("Flyway Migration Completed");
@@ -52,7 +54,6 @@ public class FlywayService {
     public void migrateFlywayWithRepair(){
         try {
             if(runRepair){
-                log.info("Running Flyway Repair");
                 repairFlywayHistory();
             }
             log.info("Running Flyway Migration");
@@ -65,13 +66,17 @@ public class FlywayService {
         }
     }
 
+    // resets entire database. Do not use against your production DB!
     public void cleanupFlywayHistory(){
         CleanResult cleanResult = flyway.clean();
     }
 
     public void repairFlywayHistory(){
         try {
+            log.info("Running Flyway Repair");
             RepairResult repairResult = flyway.repair();
+            log.info("Flyway repair Result - Migrations Deleted:{}, Migrations Removed:{}, Migrations Aligned: {}",
+                repairResult.migrationsDeleted.size(), repairResult.migrationsRemoved.size(),repairResult.migrationsAligned.size());
         } catch (Exception e){
             log.error("Error During Flyway Repair",e);
         }

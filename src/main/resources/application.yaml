@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: useDatabase
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/university
+    username: dev
+    password: password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: false
+
+migrate:
+  script:
+    location: migration
+  run-repair: true

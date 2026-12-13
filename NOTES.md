@@ -10,14 +10,19 @@
 
 Creating Users
 ``` sql
-CREATE USER 'use_database_tester'@'localhost' IDENTIFIED BY 'password';
-GRANT ALL PRIVILEGES ON use_database.* TO 'use_database_tester'@'localhost';
+CREATE USER 'dev'@'localhost' IDENTIFIED BY 'password';
+GRANT ALL PRIVILEGES ON use_database.* TO 'dev'@'localhost';
 ```
-
+mvn dependency:tree | grep
 
 https://www.javadoc.io/doc/org.flywaydb/flyway-core/7.0.0/org/flywaydb/core/Flyway.html
 API from which all important Flyway functions such as clean, validate and migrate can be called.
 
 Naming Convention For Migration Scripts:
 <Prefix><Version>__<Description>.sql
-V1__create_table.sql
+V1__create_table.sqlhttps://www.javadoc.io/doc/org.flywaydb/flyway-core/7.0.0/org/flywaydb/core/Flyway.html
+API from which all important Flyway functions such as clean, validate and migrate can be called.
+
+generally good to put length, nullable, unique metadata to @Column. name is not necessary since JPA can do mapping but good to have for clarity
+
+Using Long is recommended `in JPA so unsaved entities have null IDs rather than 0.
