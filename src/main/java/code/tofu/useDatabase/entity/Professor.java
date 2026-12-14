@@ -19,6 +19,10 @@ public class Professor {
     @Column(length = 100, nullable = false)
     private String name;
 
+    @Column(name = "email", length = 150, unique = true, nullable = false)
+    private String email;
+
+
     @ManyToOne
     @JoinColumn(name="department_id")
     //i.e. private long department_id;

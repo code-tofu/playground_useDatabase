@@ -23,6 +23,23 @@ Naming Convention For Migration Scripts:
 V1__create_table.sqlhttps://www.javadoc.io/doc/org.flywaydb/flyway-core/7.0.0/org/flywaydb/core/Flyway.html
 API from which all important Flyway functions such as clean, validate and migrate can be called.
 
-generally good to put length, nullable, unique metadata to @Column. name is not necessary since JPA can do mapping but good to have for clarity
+Generally good to put length, nullable, unique metadata to @Column. name is not necessary since JPA can do mapping but good to have for clarity
+Using Long is recommended in JPA so unsaved entities have null IDs rather than 0.
+Ensure that referenced tables exist before their foreign keys are created.
+Watch your commas in SQL queries
 
-Using Long is recommended `in JPA so unsaved entities have null IDs rather than 0.
+@Entity without an @Id or @EmbeddedId fails at startup.
+JPA requires @Embeddable composite key classes to implement equals() and hashCode() (e.g., @EqualsAndHashCode).
+Putting @ManyToOne entities directly in @Embeddable also causes  
+equals/hashCode issues with proxies. The clean JPA approach is:    
+• Store scalar columns in EnrollmentKey: Long studentId, Long  
+courseId, String semesterCode (with @Getter, @Setter,          
+@EqualsAndHashCode, @NoArgsConstructor, @AllArgsConstructor).  
+• Keep @EmbeddedId private EnrollmentKey id; on Enrollment,    
+plus @ManyToOne + @MapsId("studentId") private Student student;
+and @ManyToOne + @MapsId("courseId") private Course course; on
+Enrollment (which preserves mappedBy = "student" and mappedBy =
+"course").
+With @MapsId, Hibernate treats the @JoinColumns as derived from the associations (avoiding the
+duplicate column error) and automatically populates enrollmentKey.studentId and
+enrollmentKey.courseId from student and course on persist. 
